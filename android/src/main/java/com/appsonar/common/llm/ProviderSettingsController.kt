@@ -27,13 +27,13 @@ import java.util.Locale
  * Gespeichert wird ausschließlich in den app-privaten SharedPreferences der
  * einbettenden App.
  *
- * [models] bestimmt Modell-Vorschläge und Defaults; [ModelSet.AKTUELL] nur für
+ * [models] bestimmt Modell-Vorschläge und Defaults; [ModelSet.CURRENT] nur für
  * Apps, deren Aufrufe über [LlmRequestParams] laufen.
  */
 class ProviderSettingsController(
     private val activity: AppCompatActivity,
     private val binding: ProviderSettingsBinding,
-    private val models: ModelSet = ModelSet.BISHER,
+    private val models: ModelSet = ModelSet.LEGACY,
 ) {
 
     /** Vom Nutzer eingeblendete Zweit-Sektion (Zustand B), nicht persistent. */

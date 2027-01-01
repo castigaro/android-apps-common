@@ -20,6 +20,16 @@ object LlmRequestParams {
     /** Zusätzliche Tokens für Modelle, deren Denken sich nicht abschalten lässt. */
     const val THINKING_RESERVE = 8192
 
+    /**
+     * Denkaufwand je Aufruf. [LOW] schaltet abschaltbares Denken ab; höhere
+     * Stufen lassen das Modell denken und geben ihm dafür mehr Token-Reserve.
+     */
+    enum class Effort(val wire: String, val reserve: Int) {
+        LOW("low", THINKING_RESERVE),
+        MEDIUM("medium", 16_384),
+        HIGH("high", 32_768),
+    }
+
     private enum class Thinking { OFF, DISABLABLE, BETWEEN_TOOLS, ALWAYS }
 
     /** claude-<family>-<major>[-<minor>][-<datum>] */
@@ -49,10 +59,18 @@ object LlmRequestParams {
     /**
      * Setzt `max_tokens` und die Denk-Einstellung. [maxTokens] meint die
      * sichtbare Antwort. Ein vorhandenes `output_config` bleibt erhalten.
+     * Ab [Effort.MEDIUM] denkt jedes Modell ab 5.0 adaptiv mit dieser Stufe.
      */
-    fun applyAnthropic(body: JSONObject, model: String, maxTokens: Int) {
+    fun applyAnthropic(body: JSONObject, model: String, maxTokens: Int, effort: Effort = Effort.LOW) {
+        val mode = thinking(model)
+        if (effort != Effort.LOW && mode != Thinking.OFF) {
+            val config = body.optJSONObject("output_config") ?: JSONObject()
+            body.put("output_config", config.put("effort", effort.wire))
+            body.put("max_tokens", maxTokens + effort.reserve)
+            return
+        }
         var limit = maxTokens
-        when (thinking(model)) {
+        when (mode) {
             Thinking.OFF -> Unit
             Thinking.DISABLABLE -> body.put("thinking", JSONObject().put("type", "disabled"))
             Thinking.BETWEEN_TOOLS -> body.put("thinking", JSONObject().put("type", "between_tools"))
@@ -68,11 +86,17 @@ object LlmRequestParams {
     /**
      * Setzt das Token-Limit und den Reasoning-Aufwand. `max_completion_tokens`
      * statt `max_tokens`: Neuere Modelle lehnen das alte Feld ab, die
-     * bisherigen nehmen beide.
+     * bisherigen nehmen beide. Ab [Effort.MEDIUM] denken auch die Modelle, die
+     * sonst `none` bekommen.
      */
-    fun applyOpenAi(body: JSONObject, model: String, maxTokens: Int) {
+    fun applyOpenAi(body: JSONObject, model: String, maxTokens: Int, effort: Effort = Effort.LOW) {
         var limit = maxTokens
+        val reasons = OPENAI_NO_REASONING.matches(model) || OPENAI_REASONING.matches(model)
         when {
+            effort != Effort.LOW && reasons -> {
+                body.put("reasoning_effort", effort.wire)
+                limit += effort.reserve
+            }
             OPENAI_NO_REASONING.matches(model) -> body.put("reasoning_effort", "none")
             OPENAI_REASONING.matches(model) -> {
                 body.put("reasoning_effort", "low")

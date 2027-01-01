@@ -35,7 +35,9 @@ Parameter, `ModelSet.CURRENT` enthält die aktuellen Modelle. Beides gehört
 zusammen – eine App stellt so um:
 
 1. Im API-Client `LlmRequestParams.applyAnthropic(body, model, maxTokens)` bzw.
-   `applyOpenAi(…)` statt eines eigenen `max_tokens`.
+   `applyOpenAi(…)` statt eines eigenen `max_tokens`. Der optionale Parameter
+   `effort` (`Effort.LOW` als Standard, `MEDIUM`, `HIGH`) lässt das Modell für
+   anspruchsvolle Aufrufe gründlicher denken und gibt ihm mehr Token-Reserve.
 2. `ModelSet.CURRENT` an `ProviderSettings.activeConfig(…)` und
    `ProviderSettingsController(…)` übergeben.
 

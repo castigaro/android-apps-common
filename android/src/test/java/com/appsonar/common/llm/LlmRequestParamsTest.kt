@@ -73,4 +73,30 @@ class LlmRequestParamsTest {
             assertEquals(1000, it.getInt("max_completion_tokens"))
         }
     }
+
+    @Test
+    fun `hoeherer Aufwand laesst jedes neuere Modell denken`() {
+        val high = LlmRequestParams.Effort.HIGH
+        listOf("claude-sonnet-5-6", "claude-sonnet-5", "claude-sonnet-5-5", "claude-haiku-5-5").forEach {
+            val body = JSONObject().also { b -> LlmRequestParams.applyAnthropic(b, it, 1000, high) }
+            assertFalse(it, body.has("thinking"))
+            assertEquals(it, "high", body.getJSONObject("output_config").getString("effort"))
+            assertEquals(it, 1000 + high.reserve, body.getInt("max_tokens"))
+        }
+        val old = JSONObject().also { LlmRequestParams.applyAnthropic(it, "claude-opus-4-8", 1000, high) }
+        assertEquals(1, old.length())
+        assertEquals(1000, old.getInt("max_tokens"))
+    }
+
+    @Test
+    fun `hoeherer Aufwand gilt auch fuer OpenAI`() {
+        val medium = LlmRequestParams.Effort.MEDIUM
+        listOf("gpt-6-luna", "gpt-6.2-sol", "o3").forEach { model ->
+            val body = JSONObject().also { LlmRequestParams.applyOpenAi(it, model, 1000, medium) }
+            assertEquals(model, "medium", body.getString("reasoning_effort"))
+            assertEquals(model, 1000 + medium.reserve, body.getInt("max_completion_tokens"))
+        }
+        val old = JSONObject().also { LlmRequestParams.applyOpenAi(it, "gpt-4o-mini", 1000, medium) }
+        assertFalse(old.has("reasoning_effort"))
+    }
 }

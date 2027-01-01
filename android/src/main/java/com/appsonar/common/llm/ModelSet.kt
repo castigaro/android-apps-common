@@ -5,14 +5,14 @@ package com.appsonar.common.llm
  * Default) und der Ersatz für abgeschaltete Modelle.
  *
  * Neuere Modelle brauchen andere Aufruf-Parameter (siehe [LlmRequestParams]).
- * Deshalb wählt jede App ihren Satz selbst: [AKTUELL] nur, wenn ihre Aufrufe
- * über [LlmRequestParams] laufen. Ohne Angabe gilt [BISHER] — so ändert ein
+ * Deshalb wählt jede App ihren Satz selbst: [CURRENT] nur, wenn ihre Aufrufe
+ * über [LlmRequestParams] laufen. Ohne Angabe gilt [LEGACY] – so ändert ein
  * Neubau gegen diese Bibliothek das Verhalten einer App nicht.
  */
 class ModelSet private constructor(
     val anthropic: List<String>,
     val openAi: List<String>,
-    private val ersatz: List<Pair<Regex, String>> = emptyList(),
+    private val replacements: List<Pair<Regex, String>> = emptyList(),
 ) {
 
     fun suggestions(provider: String): List<String> =
@@ -25,23 +25,23 @@ class ModelSet private constructor(
      * Nachfolger, sonst unverändert (das Modellfeld ist frei beschreibbar).
      */
     fun resolve(provider: String, stored: String): String {
-        val modell = stored.trim()
-        if (modell.isEmpty()) return defaultModel(provider)
-        return ersatz.firstOrNull { (muster, _) -> muster.matches(modell) }?.second ?: modell
+        val model = stored.trim()
+        if (model.isEmpty()) return defaultModel(provider)
+        return replacements.firstOrNull { (pattern, _) -> pattern.matches(model) }?.second ?: model
     }
 
     companion object {
         /** Für Apps, deren Aufrufe noch nicht über [LlmRequestParams] laufen. */
-        val BISHER = ModelSet(
+        val LEGACY = ModelSet(
             anthropic = ModelPricing.SUGGESTED_ANTHROPIC,
             openAi = ModelPricing.SUGGESTED_OPENAI,
         )
 
         /** Aktuelle Generation, Stand 01.01.2027. */
-        val AKTUELL = ModelSet(
+        val CURRENT = ModelSet(
             anthropic = listOf("claude-sonnet-5-6", "claude-opus-5-6", "claude-haiku-5-5"),
             openAi = listOf("gpt-6-luna", "gpt-6.2-sol"),
-            ersatz = listOf(
+            replacements = listOf(
                 // OpenAI schaltet GPT-4o und GPT-4.1 samt mini am 14.01.2027 ab;
                 // gpt-6-luna ist der offizielle Nachfolger.
                 // https://developers.openai.com/api/docs/deprecations

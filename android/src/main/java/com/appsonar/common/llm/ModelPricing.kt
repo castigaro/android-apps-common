@@ -10,7 +10,7 @@ object ModelPricing {
 
     /**
      * Bisherige Vorschlagslisten, erster Eintrag = Default. Die aktuellen
-     * Modelle stehen in [ModelSet.AKTUELL].
+     * Modelle stehen in [ModelSet.CURRENT].
      */
     val SUGGESTED_ANTHROPIC = listOf("claude-sonnet-5", "claude-opus-4-8", "claude-haiku-4-5")
     val SUGGESTED_OPENAI = listOf("gpt-4o-mini", "gpt-4o")
@@ -32,7 +32,7 @@ object ModelPricing {
         "claude-sonnet-5-5" to Price(2.00, 10.00),
         "claude-sonnet-5" to Price(2.00, 10.00),
         "claude-sonnet-4-6" to Price(3.00, 15.00),
-        // Gilt bis 100.000 Input-Tokens je Aufruf — mehr schickt keine App.
+        // Gilt bis 100.000 Input-Tokens je Aufruf – mehr schickt keine App.
         "claude-haiku-5-5" to Price(0.10, 0.50),
         "claude-haiku-4-5" to Price(1.00, 5.00),
         "gpt-6.3-astra" to Price(8.00, 40.00),

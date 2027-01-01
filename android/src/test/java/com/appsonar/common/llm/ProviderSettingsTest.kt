@@ -127,13 +127,13 @@ class ProviderSettingsTest {
     @Test
     fun `aktueller Modellsatz ersetzt abgeschaltete OpenAI-Modelle`() {
         saveBoth(primary = ProviderSettings.PROVIDER_OPENAI, openaiKey = "sk-2")
-        assertEquals("gpt-6-luna", ProviderSettings.activeConfig(context, ModelSet.AKTUELL)!!.model)
+        assertEquals("gpt-6-luna", ProviderSettings.activeConfig(context, ModelSet.CURRENT)!!.model)
     }
 
     @Test
     fun `aktueller Modellsatz behaelt ein weiter verfuegbares Modell`() {
         saveBoth(anthropicKey = "sk-1")
-        assertEquals("claude-sonnet-5", ProviderSettings.activeConfig(context, ModelSet.AKTUELL)!!.model)
+        assertEquals("claude-sonnet-5", ProviderSettings.activeConfig(context, ModelSet.CURRENT)!!.model)
     }
 
     // ---- deleteKey ----

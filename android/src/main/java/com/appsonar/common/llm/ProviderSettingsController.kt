@@ -26,10 +26,14 @@ import java.util.Locale
  *
  * Gespeichert wird ausschließlich in den app-privaten SharedPreferences der
  * einbettenden App.
+ *
+ * [models] bestimmt Modell-Vorschläge und Defaults; [ModelSet.AKTUELL] nur für
+ * Apps, deren Aufrufe über [LlmRequestParams] laufen.
  */
 class ProviderSettingsController(
     private val activity: AppCompatActivity,
     private val binding: ProviderSettingsBinding,
+    private val models: ModelSet = ModelSet.BISHER,
 ) {
 
     /** Vom Nutzer eingeblendete Zweit-Sektion (Zustand B), nicht persistent. */
@@ -38,17 +42,17 @@ class ProviderSettingsController(
     init {
         // Felder mit gespeicherten Werten vorbelegen.
         binding.inputKeyAnthropic.setText(ProviderSettings.getKey(activity, ProviderSettings.PROVIDER_ANTHROPIC))
-        binding.inputModelAnthropic.setText(ProviderSettings.getModel(activity, ProviderSettings.PROVIDER_ANTHROPIC))
+        binding.inputModelAnthropic.setText(ProviderSettings.getModel(activity, ProviderSettings.PROVIDER_ANTHROPIC, models))
         binding.switchEnabledAnthropic.isChecked = ProviderSettings.isEnabled(activity, ProviderSettings.PROVIDER_ANTHROPIC)
         binding.inputKeyOpenai.setText(ProviderSettings.getKey(activity, ProviderSettings.PROVIDER_OPENAI))
-        binding.inputModelOpenai.setText(ProviderSettings.getModel(activity, ProviderSettings.PROVIDER_OPENAI))
+        binding.inputModelOpenai.setText(ProviderSettings.getModel(activity, ProviderSettings.PROVIDER_OPENAI, models))
         binding.switchEnabledOpenai.isChecked = ProviderSettings.isEnabled(activity, ProviderSettings.PROVIDER_OPENAI)
 
         binding.inputModelAnthropic.setAdapter(
-            ArrayAdapter(activity, android.R.layout.simple_list_item_1, ModelPricing.SUGGESTED_ANTHROPIC)
+            ArrayAdapter(activity, android.R.layout.simple_list_item_1, models.anthropic)
         )
         binding.inputModelOpenai.setAdapter(
-            ArrayAdapter(activity, android.R.layout.simple_list_item_1, ModelPricing.SUGGESTED_OPENAI)
+            ArrayAdapter(activity, android.R.layout.simple_list_item_1, models.openAi)
         )
 
         if (ProviderSettings.getPrimaryProvider(activity) == ProviderSettings.PROVIDER_OPENAI) {

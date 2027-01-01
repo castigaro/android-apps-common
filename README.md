@@ -27,6 +27,23 @@ immer gegen den aktuellen `main`-Stand.
 - Kein eigener Gradle-Wrapper — die Bibliothek wird nie allein gebaut; ihre
   Unit-Tests laufen in jeder App-CI über `testDebugUnitTest` mit.
 
+## KI-Modelle: `ModelSet` und `LlmRequestParams`
+
+Neuere Modelle denken vor der Antwort; das zählt auf das Token-Limit und
+verlängert die Wartezeit. `LlmRequestParams` setzt je Modell die passenden
+Parameter, `ModelSet.AKTUELL` enthält die aktuellen Modelle. Beides gehört
+zusammen — eine App stellt so um:
+
+1. Im API-Client `LlmRequestParams.applyAnthropic(body, model, maxTokens)` bzw.
+   `applyOpenAi(…)` statt eines eigenen `max_tokens`.
+2. `ModelSet.AKTUELL` an `ProviderSettings.activeConfig(…)` und
+   `ProviderSettingsController(…)` übergeben.
+
+Ohne Angabe gilt `ModelSet.BISHER`. **Achtung:** OpenAI schaltet `gpt-4o` und
+`gpt-4o-mini` am **14.01.2027** ab; bis dahin sollten alle Apps mit
+OpenAI-Anbindung umgestellt sein (`ModelSet.AKTUELL` ersetzt sie durch
+`gpt-6-luna`).
+
 ## Nach jedem Push auf `main`: App-Builds anstoßen
 
 Eine Änderung hier betrifft alle Apps, aber deren Release-APKs bauen sich

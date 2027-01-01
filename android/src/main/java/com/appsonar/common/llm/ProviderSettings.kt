@@ -56,11 +56,9 @@ object ProviderSettings {
     fun getKey(context: Context, provider: String): String =
         prefs(context).getString("${provider}Key", "")!!
 
-    fun getModel(context: Context, provider: String): String {
-        val stored = prefs(context).getString("${provider}Model", "")!!
-        if (stored.isNotBlank()) return stored
-        return defaultModel(provider)
-    }
+    /** Gespeichertes Modell, aufgelöst über den Modellsatz der App ([ModelSet]). */
+    fun getModel(context: Context, provider: String, models: ModelSet = ModelSet.BISHER): String =
+        models.resolve(provider, prefs(context).getString("${provider}Model", "")!!)
 
     fun isEnabled(context: Context, provider: String): Boolean =
         prefs(context).getBoolean("${provider}Enabled", true)
@@ -130,11 +128,11 @@ object ProviderSettings {
      * fehlt oder deaktiviert ist. Der jeweils andere Anbieter ruht immer
      * (bewusst kein Fallback).
      */
-    fun activeConfig(context: Context): ActiveConfig? {
+    fun activeConfig(context: Context, models: ModelSet = ModelSet.BISHER): ActiveConfig? {
         val provider = getPrimaryProvider(context)
         val key = getKey(context, provider)
         if (key.isBlank() || !isEnabled(context, provider)) return null
-        return ActiveConfig(provider, key, getModel(context, provider))
+        return ActiveConfig(provider, key, getModel(context, provider, models))
     }
 
     fun isConfigured(context: Context): Boolean = activeConfig(context) != null

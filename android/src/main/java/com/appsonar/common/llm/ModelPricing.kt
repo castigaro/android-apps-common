@@ -8,17 +8,37 @@ package com.appsonar.common.llm
  */
 object ModelPricing {
 
-    /** Vorschlagslisten für das Modell-Dropdown, erster Eintrag = Default. */
+    /**
+     * Bisherige Vorschlagslisten, erster Eintrag = Default. Die aktuellen
+     * Modelle stehen in [ModelSet.AKTUELL].
+     */
     val SUGGESTED_ANTHROPIC = listOf("claude-sonnet-5", "claude-opus-4-8", "claude-haiku-4-5")
     val SUGGESTED_OPENAI = listOf("gpt-4o-mini", "gpt-4o")
 
-    /** USD pro Million Token (input, output). */
+    /**
+     * USD pro Million Token (input, output), Stand 01.01.2027:
+     * https://platform.claude.com/docs/en/about-claude/pricing
+     * https://developers.openai.com/api/docs/models
+     */
     private data class Price(val inputUsd: Double, val outputUsd: Double)
 
     private val PRICES = mapOf(
+        "claude-fable-5-2" to Price(8.00, 40.00),
+        "claude-opus-5-6" to Price(4.00, 20.00),
+        "claude-opus-5-5" to Price(4.00, 20.00),
+        "claude-opus-5" to Price(5.00, 25.00),
         "claude-opus-4-8" to Price(5.00, 25.00),
-        "claude-sonnet-5" to Price(3.00, 15.00),
+        "claude-sonnet-5-6" to Price(2.00, 10.00),
+        "claude-sonnet-5-5" to Price(2.00, 10.00),
+        "claude-sonnet-5" to Price(2.00, 10.00),
+        "claude-sonnet-4-6" to Price(3.00, 15.00),
+        // Gilt bis 100.000 Input-Tokens je Aufruf — mehr schickt keine App.
+        "claude-haiku-5-5" to Price(0.10, 0.50),
         "claude-haiku-4-5" to Price(1.00, 5.00),
+        "gpt-6.3-astra" to Price(8.00, 40.00),
+        "gpt-6.2-sol" to Price(2.00, 10.00),
+        "gpt-6.1-terra" to Price(1.00, 5.00),
+        "gpt-6-luna" to Price(0.10, 0.50),
         "gpt-4o" to Price(2.50, 10.00),
         "gpt-4o-mini" to Price(0.15, 0.60),
     )
